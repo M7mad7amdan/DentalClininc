@@ -1,40 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUpLeft, MapPin } from "lucide-react";
+import { ArrowUpLeft, CalendarDays, MapPin } from "lucide-react";
 
+const CLINIC_IMAGE = "/Photos/HeroSection/ClinicImg.jpeg";
+const DOCTOR_IMAGE = "/Photos/HeroSection/DoctorImg.JPEG";
 const EASE = [0.22, 1, 0.36, 1] as const;
-const CLINIC_IMAGE = "/Photos/HeroSection/ClinicImg.jpg";
-const DOCTOR_IMAGE = "/Photos/HeroSection/DoctorImg.png";
 
 export default function Hero() {
   const reducedMotion = Boolean(useReducedMotion());
-  const [ready, setReady] = useState(false);
   const [doctorImageError, setDoctorImageError] = useState(false);
 
-  useEffect(() => {
-    const selector = '[aria-label="جاري إظهار موقع العيادة"]';
-    const observer = new MutationObserver(() => {
-      if (!document.querySelector(selector)) {
-        setReady(true);
-        observer.disconnect();
-      }
-    });
-
-    observer.observe(document.body, { childList: true, subtree: true });
-    if (!document.querySelector(selector)) {
-      setReady(true);
-      observer.disconnect();
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  const show = (delay: number, offset = 22) => ({
-    initial: reducedMotion ? false : { opacity: 0, y: offset },
-    animate: {
-      opacity: ready ? 1 : 0,
-      y: ready ? 0 : offset,
-    },
+  const entrance = (delay: number, distance = 22) => ({
+    initial: reducedMotion ? false : { opacity: 0, y: distance },
+    animate: { opacity: 1, y: 0 },
     transition: {
       duration: reducedMotion ? 0 : 0.85,
       delay: reducedMotion ? 0 : delay,
@@ -48,150 +26,152 @@ export default function Hero() {
         id="home"
         dir="rtl"
         aria-labelledby="clinic-hero-title"
-        className="relative isolate flex min-h-[660px] scroll-mt-[76px] items-center overflow-hidden bg-[#082D51] text-white sm:min-h-[700px] lg:min-h-[710px] lg:text-[#032654]"
+        className="relative isolate scroll-mt-[82px] bg-[#F8FAFC] pt-[82px] text-[#032654] sm:scroll-mt-[90px] sm:pt-[90px]"
         style={{ fontFamily: '"IBM Plex Sans Arabic", "Tajawal", sans-serif' }}
       >
-        <motion.div
-          aria-hidden="true"
-          className="absolute inset-0 overflow-hidden"
-          initial={reducedMotion ? false : { opacity: 0.75 }}
-          animate={{ opacity: ready ? 1 : 0.75 }}
-          transition={{ duration: reducedMotion ? 0 : 1.35, ease: EASE }}
-        >
-          <img
-            src={CLINIC_IMAGE}
-            alt=""
-            className="h-full w-full object-cover object-[40%_53%] sm:object-[47%_51%] lg:object-[50%_47%]"
-            fetchPriority="high"
-          />
-        </motion.div>
-
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,20,43,0.66)_0%,rgba(2,22,47,0.73)_60%,rgba(2,21,45,0.88)_100%)] lg:hidden"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 hidden bg-[linear-gradient(270deg,rgba(243,249,253,0.76)_0%,rgba(238,247,252,0.58)_28%,rgba(226,241,250,0.18)_48%,rgba(4,27,54,0.03)_71%,rgba(4,27,54,0.09)_100%)] lg:block"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_83%_65%,rgba(107,186,239,0.11),transparent_52%)] lg:bg-[radial-gradient(circle_at_86%_50%,rgba(255,255,255,0.12),transparent_46%)]"
-        />
-
-        <div
-          className="pointer-events-none absolute bottom-0 left-[-2%] z-[6] h-[31%] sm:left-0 sm:h-[46%] lg:left-[0.6%] lg:h-[104%] xl:left-[1%] xl:h-[106%]"
-          style={{
-            aspectRatio: "1362 / 2048",
-            WebkitMaskImage: "linear-gradient(to right, #000 0%, #000 58%, rgba(0,0,0,0.95) 65%, rgba(0,0,0,0.65) 78%, transparent 100%)",
-            maskImage: "linear-gradient(to right, #000 0%, #000 58%, rgba(0,0,0,0.95) 65%, rgba(0,0,0,0.65) 78%, transparent 100%)",
-          }}
-        >
-          <img
-            src={DOCTOR_IMAGE}
-            alt="الدكتور رأفت ماجد"
-            className="block h-full w-full object-contain object-bottom drop-shadow-[0_14px_25px_rgba(3,38,84,0.13)]"
-            loading="eager"
-            decoding="async"
-            onLoad={() => setDoctorImageError(false)}
-            onError={() => setDoctorImageError(true)}
-          />
-        </div>
-        {doctorImageError && (
-          <div
-            className="absolute bottom-20 left-5 z-[31] max-w-[230px] rounded-xl bg-[#032654]/90 px-4 py-3 text-sm text-white"
-            role="alert"
-          >
-            تعذّر تحميل صورة الدكتور. تأكد أن الملف باسم DoctorImg.png داخل مجلد HeroSection.
-          </div>
-        )}
-
-        <div className="pointer-events-none absolute inset-0 z-[2] bg-[linear-gradient(180deg,transparent_0%,transparent_58%,rgba(2,20,44,0.33)_100%)] lg:hidden" aria-hidden="true" />
-
-        <div className="relative z-[32] mx-auto flex min-h-[660px] w-full max-w-[1500px] items-center px-5 pb-16 pt-[142px] sm:min-h-[700px] sm:px-9 sm:pb-20 sm:pt-[148px] lg:min-h-[710px] lg:px-14 lg:pb-20 lg:pt-[138px] xl:px-20">
-          <div className="w-full max-w-[620px] text-right lg:mr-0 lg:max-w-[720px]">
-            <motion.div {...show(0.08)} className="mb-5 flex items-center gap-3 sm:mb-7">
-              <div aria-hidden="true" className="h-px w-9 bg-[#A7D6F3] sm:w-12 lg:bg-[#398FC5]" />
-              <p className="text-[12px] font-bold text-[#E5F5FF] sm:text-sm lg:text-[#327CA9]">
-                عيادات د. رأفت ماجد · طب وتجميل الأسنان
-              </p>
-            </motion.div>
-
-            <motion.h1
-              {...show(0.18, 30)}
-              id="clinic-hero-title"
-              className="text-[clamp(2.8rem,10vw,4.65rem)] font-bold leading-[1.26] tracking-[-0.045em] sm:text-[clamp(3.9rem,7vw,5.3rem)] lg:text-[clamp(4.3rem,6vw,6.1rem)] lg:leading-[1.21]"
-            >
-              دقّة تستحق
-              <strong className="block font-bold text-[#C8E9FF] lg:text-[#145B8D]">
-                ثقتك
-              </strong>
-            </motion.h1>
-
-            <motion.svg
-              {...show(0.31)}
-              viewBox="0 0 320 45"
-              className="-mr-1 mt-1 h-9 w-[190px] text-[#8CCAEF] sm:w-[235px] lg:w-[265px] lg:text-[#378FC8]"
-              aria-hidden="true"
-            >
-              <motion.path
-                d="M8 33 C105 2 221 1 311 32"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.8"
-                strokeLinecap="round"
-                initial={reducedMotion ? false : { pathLength: 0 }}
-                animate={{ pathLength: ready ? 1 : 0 }}
-                transition={{ duration: reducedMotion ? 0 : 1.2, delay: reducedMotion ? 0 : 0.42, ease: EASE }}
-              />
-            </motion.svg>
-
-            <motion.p
-              {...show(0.38)}
-              className="mt-4 max-w-[570px] text-[15px] font-medium leading-[1.95] text-[#F1F7FC] sm:mt-6 sm:text-[17px] lg:text-[18px] lg:leading-[2.1] lg:text-[#173C5D]"
-            >
-              من أول استشارة، نستمع إليك ونشرح خياراتك بوضوح، لنختار معًا عناية دقيقة وخطة علاج تناسب احتياجاتك.
-            </motion.p>
-
-            <motion.div {...show(0.49)} className="mt-7 flex flex-wrap gap-3 sm:mt-9 sm:gap-4">
-              <a
-                href="#contact"
-                className="group inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-[#0A4577] px-6 text-sm font-bold text-white shadow-[0_12px_30px_rgba(4,41,79,0.22)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#12639B] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8CCAEF] sm:min-h-[56px] sm:px-8 sm:text-base"
-              >
-                احجز موعدك
-                <ArrowUpLeft size={18} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1" />
-              </a>
-              <a
-                href="#results"
-                className="group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/70 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8CCAEF] sm:min-h-[56px] sm:px-8 sm:text-base lg:border-[#0A4577]/55 lg:bg-white/65 lg:text-[#0A4577] lg:hover:bg-white/90"
-              >
-                شاهد حالاتنا
-                <ArrowUpLeft size={18} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1" />
-              </a>
-            </motion.div>
-
-            <motion.div {...show(0.61)} className="mt-7 flex items-center gap-2 text-xs font-semibold text-[#D9EBF9] sm:text-sm lg:text-[#244E70]">
-              <MapPin size={16} aria-hidden="true" />
-              <p>رام الله، فلسطين</p>
-            </motion.div>
-          </div>
-        </div>
-
-        <motion.a
-          href="#vision"
-          aria-label="تعرّف على رؤيتنا"
-          initial={reducedMotion ? false : { opacity: 0, y: -8 }}
-          animate={{ opacity: ready ? 1 : 0, y: ready ? 0 : -8 }}
-          transition={{ delay: reducedMotion ? 0 : 1.15, duration: 0.6 }}
-          className="absolute bottom-5 right-1/2 z-20 flex h-10 w-10 translate-x-1/2 items-center justify-center rounded-full border border-white/60 bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25 lg:right-12 lg:translate-x-0 lg:border-[#2D739E]/30 lg:bg-white/70 lg:text-[#0A4577]"
-        >
+        <div className="relative isolate overflow-hidden bg-[#DFEAF2] lg:min-h-[620px]">
           <motion.div
-            animate={ready && !reducedMotion ? { y: [0, 4, 0] } : { y: 0 }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+            aria-hidden="true"
+            className="absolute inset-0 z-0"
+            initial={reducedMotion ? false : { opacity: 0.6, scale: 1.045 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: reducedMotion ? 0 : 1.55, ease: EASE }}
           >
-            <ArrowDown size={19} aria-hidden="true" />
+            <img
+              src={CLINIC_IMAGE}
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover object-center"
+            />
           </motion.div>
-        </motion.a>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(249,251,254,0.96)_0%,rgba(249,251,254,0.89)_50%,rgba(247,250,253,0.64)_100%)] lg:bg-[linear-gradient(270deg,rgba(250,250,248,0.96)_0%,rgba(250,250,248,0.87)_26%,rgba(250,250,248,0.48)_51%,rgba(250,250,248,0.04)_85%)]"
+          />
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-36 bg-gradient-to-t from-[#DDE9F1]/40 to-transparent"
+          />
+
+          <div className="relative z-10 mx-auto grid w-full max-w-[1500px] items-center gap-8 px-5 pb-12 pt-10 sm:gap-10 sm:px-9 sm:pb-16 sm:pt-14 lg:min-h-[680px] lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.8fr)] lg:gap-8 lg:px-14 lg:pb-14 lg:pt-12 xl:px-20">
+            <div className="mx-auto w-full max-w-[760px] text-right lg:mx-0">
+              <motion.p
+                {...entrance(0.08)}
+                className="mb-4 text-xs font-bold text-[#2879AA] sm:text-base lg:mb-6"
+              >
+                عيادات د. رأفت ماجد · طب وتجميل الأسنان
+              </motion.p>
+
+              <motion.h1
+                {...entrance(0.18, 30)}
+                id="clinic-hero-title"
+                className="text-[clamp(2.5rem,9vw,4.4rem)] font-bold leading-[1.28] tracking-tight text-[#032654] sm:text-[clamp(3.4rem,6.1vw,5.1rem)] lg:text-[clamp(3.4rem,4.7vw,5rem)]"
+              >
+                دقّة تستحق ثقتك
+              </motion.h1>
+
+              <motion.svg
+                {...entrance(0.3, 12)}
+                viewBox="0 0 380 35"
+                fill="none"
+                className="mt-2 h-8 w-[205px] text-[#398FC5] sm:w-[290px] lg:w-[325px]"
+                aria-hidden="true"
+              >
+                <motion.path
+                  d="M8 27 C104 3 277 3 372 27"
+                  stroke="currentColor"
+                  strokeWidth="2.7"
+                  strokeLinecap="round"
+                  initial={reducedMotion ? false : { pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: reducedMotion ? 0 : 1.2, delay: reducedMotion ? 0 : 0.4, ease: EASE }}
+                />
+              </motion.svg>
+
+              <motion.p
+                {...entrance(0.37)}
+                className="mt-4 max-w-[650px] text-[15px] font-medium leading-8 text-[#31516B] sm:mt-5 sm:text-lg sm:leading-9 lg:text-xl"
+              >
+                عناية متكاملة بأسنانك في بيئة مريحة، تجمع بين الخبرة السريرية والتقنيات الحديثة والاهتمام بكل التفاصيل.
+              </motion.p>
+
+              <motion.div
+                {...entrance(0.49)}
+                className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-9 sm:flex sm:flex-wrap sm:gap-4"
+              >
+                <a
+                  href="#contact"
+                  className="group inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-[#032654] px-3 text-[13px] font-bold text-white shadow-[0_14px_28px_rgba(3,38,84,0.18)] transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-1 hover:bg-[#125C92] hover:shadow-[0_17px_35px_rgba(3,38,84,0.24)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6BBAEF] sm:min-h-[58px] sm:px-8 sm:text-base"
+                >
+                  <CalendarDays size={18} aria-hidden="true" />
+                  احجز موعدك
+                </a>
+                <a
+                  href="#results"
+                  className="group inline-flex min-h-[50px] items-center justify-center gap-1.5 rounded-full border border-[#032654]/50 bg-white/65 px-3 text-[13px] font-bold text-[#032654] backdrop-blur-sm transition-[transform,background-color] duration-300 hover:-translate-y-1 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6BBAEF] sm:min-h-[58px] sm:gap-2 sm:px-8 sm:text-base"
+                >
+                  شاهد حالاتنا
+                  <ArrowUpLeft size={18} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1" />
+                </a>
+              </motion.div>
+
+              <motion.div
+                {...entrance(0.6)}
+                className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#315B79] sm:mt-8 sm:text-sm"
+              >
+                <MapPin size={16} aria-hidden="true" />
+                <p>رام الله، فلسطين</p>
+              </motion.div>
+            </div>
+
+            <motion.div
+              initial={false}
+              whileHover={reducedMotion ? undefined : { y: -5 }}
+              transition={{ type: "spring", stiffness: 240, damping: 26 }}
+              className="relative mx-auto w-[min(78vw,300px)] sm:w-[335px] lg:w-full lg:max-w-[370px] xl:max-w-[390px]"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-10 -bottom-3 h-14 rounded-full bg-[#032654]/20 blur-2xl"
+              />
+              <div className="group relative overflow-hidden rounded-[26px] border border-white/90 bg-[#DCEAF4] shadow-[0_20px_65px_rgba(3,38,84,0.2)] ring-1 ring-[#81B3D5]/40 sm:rounded-[30px]">
+                <div className="relative aspect-[0.84] w-full overflow-hidden sm:aspect-[0.82] lg:aspect-[0.79]">
+                  {!doctorImageError ? (
+                    <img
+                      src={DOCTOR_IMAGE}
+                      alt="الدكتور رأفت ماجد"
+                      loading="eager"
+                      decoding="async"
+                      onLoad={() => setDoctorImageError(false)}
+                      onError={() => setDoctorImageError(true)}
+                      className="absolute inset-0 block h-full w-full object-cover object-[center_19%] opacity-100 transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm font-semibold leading-7 text-[#032654]" role="status">
+                      تعذّر تحميل صورة الدكتور. تأكد أن اسم الملف هو DoctorImg.JPEG داخل public/Photos/HeroSection
+                    </div>
+                  )}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_47%,rgba(3,38,84,0.05)_63%,rgba(3,38,84,0.87)_100%)]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[9px] rounded-[19px] border border-white/25 sm:inset-[11px] sm:rounded-[23px]"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-5 pb-5 text-right sm:px-6 sm:pb-6">
+                    <div aria-hidden="true" className="mb-2 h-[2px] w-10 rounded-full bg-[#9AD7F4]" />
+                    <p className="text-lg font-bold text-white sm:text-[22px]">د. رأفت ماجد</p>
+                    <p className="mt-1 text-xs font-medium text-[#E4F2FB] sm:text-sm">طب وتجميل الأسنان</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
       </section>
 
       <section
