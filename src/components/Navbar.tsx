@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUpLeft,
   CalendarDays,
@@ -17,16 +18,22 @@ const WHATSAPP_NUMBER = (
 ).replace(/\D/g, "");
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
 
-const menuItems = [
-  { label: "الواجهة الرئيسية ورؤيتنا", href: "#home", number: "01" },
-  { label: "تعرّف على د. رأفت ماجد", href: "#about", number: "02" },
-  { label: "الشهادات والخبرات", href: "#certificates", number: "03" },
-  { label: "الأطباء والأخصائيون", href: "#specialists", number: "04" },
-  { label: "التكنولوجيا في عياداتنا", href: "#technology", number: "05" },
-  { label: "علاجاتنا", href: "#services", number: "06" },
-  { label: "حالات من عياداتنا", href: "#results", number: "07" },
-  { label: "تجارب المرضى", href: "#testimonials", number: "08" },
-  { label: "تواصل معنا", href: "#contact", number: "09" },
+type MenuItem =
+  | { label: string; href: string; number: string; action?: never }
+  | { label: string; number: string; action: "profile"; href?: never };
+
+const menuItems: MenuItem[] = [
+  { label: "الواجهة الرئيسية", href: "#home", number: "01" },
+  { label: "رؤيتنا", href: "#vision", number: "02" },
+  { label: "تعرّف على د. رأفت ماجد", action: "profile", number: "03" },
+  { label: "لماذا تختارنا", href: "#why-us", number: "04" },
+  { label: "الشهادات والخبرات", href: "#certificates", number: "05" },
+  { label: "الأطباء والأخصائيون", href: "#specialists", number: "06" },
+  { label: "التكنولوجيا في عياداتنا", href: "#technology", number: "07" },
+  { label: "علاجاتنا", href: "#services", number: "08" },
+  { label: "حالات من عياداتنا", href: "#results", number: "09" },
+  { label: "تجارب المرضى", href: "#testimonials", number: "10" },
+  { label: "تواصل معنا", href: "#contact", number: "11" },
 ];
 
 const desktopLinks = [
@@ -38,6 +45,9 @@ const desktopLinks = [
 
 export default function Navbar() {
   const reducedMotion = Boolean(useReducedMotion());
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pendingProfileRef = useRef(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -115,22 +125,60 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  const scrollTo = (href: string) => {
-    const target = document.querySelector<HTMLElement>(href);
+  const closePanels = () => {
     setMenuOpen(false);
     setBookingOpen(false);
     setFloatingOpen(false);
-    if (!target) return;
-    const headerOffset = 86;
-    const targetTop = window.scrollY + target.getBoundingClientRect().top - headerOffset;
-    window.requestAnimationFrame(() => {
+  };
+
+  const scrollTo = (href: string) => {
+    closePanels();
+
+    if (location.pathname !== "/" || location.hash !== href) {
+      navigate(`/${href}`);
+      return;
+    }
+
+    window.setTimeout(() => {
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+
+      const headerHeight = document.getElementById("clinic-navbar")?.getBoundingClientRect().height ?? 86;
+      const targetTop = window.scrollY + target.getBoundingClientRect().top - headerHeight - 12;
+
       window.scrollTo({
         top: Math.max(0, targetTop),
-        behavior: reducedMotion ? "instant" : "smooth",
+        behavior: reducedMotion ? "auto" : "smooth",
       });
-      window.history.replaceState(null, "", href);
-    });
+    }, 80);
   };
+
+  const triggerDoctorProfile = () => {
+    const trigger = document.querySelector<HTMLButtonElement>(
+      'button[aria-label="تعرّف على د. رأفت ماجد"][aria-haspopup="dialog"]'
+    );
+    trigger?.click();
+  };
+
+  const openDoctorProfile = () => {
+    closePanels();
+
+    if (location.pathname !== "/") {
+      pendingProfileRef.current = true;
+      navigate("/#home");
+      return;
+    }
+
+    window.setTimeout(triggerDoctorProfile, 120);
+  };
+
+  useEffect(() => {
+    if (location.pathname !== "/" || !pendingProfileRef.current) return;
+
+    pendingProfileRef.current = false;
+    const timeout = window.setTimeout(triggerDoctorProfile, 160);
+    return () => window.clearTimeout(timeout);
+  }, [location.pathname]);
 
   const requestCallback = () => {
     try {
@@ -138,12 +186,15 @@ export default function Navbar() {
     } catch {
     }
     scrollTo("#contact");
-    window.dispatchEvent(new Event("clinic-callback-request"));
+    if (location.pathname === "/") {
+      window.dispatchEvent(new Event("clinic-callback-request"));
+    }
   };
 
   return (
     <>
       <motion.header
+        id="clinic-navbar"
         initial={reducedMotion ? false : { opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -316,21 +367,34 @@ export default function Navbar() {
               </div>
 
               <nav aria-label="أقسام العيادة" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
-                {menuItems.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      scrollTo(item.href);
-                    }}
-                    className="group flex min-h-[56px] items-center gap-4 rounded-2xl px-3 py-3 text-[#032654] transition-colors hover:bg-[#EAF5FD] focus-visible:bg-[#EAF5FD] focus-visible:outline-none"
-                  >
-                    <p className="w-6 shrink-0 text-xs font-semibold tabular-nums text-[#398FC5]">{item.number}</p>
-                    <p className="flex-1 text-[15px] font-semibold leading-6">{item.label}</p>
-                    <ChevronLeft size={17} className="text-[#72AED4] transition-transform group-hover:-translate-x-1" aria-hidden="true" />
-                  </a>
-                ))}
+                {menuItems.map((item) =>
+                  item.action === "profile" ? (
+                    <button
+                      key="doctor-profile"
+                      type="button"
+                      onClick={openDoctorProfile}
+                      className="group flex min-h-[56px] w-full items-center gap-4 rounded-2xl px-3 py-3 text-right text-[#032654] transition-colors hover:bg-[#EAF5FD] focus-visible:bg-[#EAF5FD] focus-visible:outline-none"
+                    >
+                      <p className="w-6 shrink-0 text-xs font-semibold tabular-nums text-[#398FC5]">{item.number}</p>
+                      <p className="flex-1 text-[15px] font-semibold leading-6">{item.label}</p>
+                      <ChevronLeft size={17} className="text-[#72AED4] transition-transform group-hover:-translate-x-1" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        scrollTo(item.href);
+                      }}
+                      className="group flex min-h-[56px] items-center gap-4 rounded-2xl px-3 py-3 text-[#032654] transition-colors hover:bg-[#EAF5FD] focus-visible:bg-[#EAF5FD] focus-visible:outline-none"
+                    >
+                      <p className="w-6 shrink-0 text-xs font-semibold tabular-nums text-[#398FC5]">{item.number}</p>
+                      <p className="flex-1 text-[15px] font-semibold leading-6">{item.label}</p>
+                      <ChevronLeft size={17} className="text-[#72AED4] transition-transform group-hover:-translate-x-1" aria-hidden="true" />
+                    </a>
+                  )
+                )}
               </nav>
 
               <div className="shrink-0 border-t border-[#DDEAF4] p-5">

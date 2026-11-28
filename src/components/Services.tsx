@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpLeft, Check, RotateCcw, Sparkles } from "lucide-react";
-
+import { Link } from "react-router-dom";
 type ToothMark =
   | "decay"
   | "nerve"
@@ -656,7 +656,15 @@ function FlipServiceCard({ service, index, flipped, onFlip, reducedMotion }: Fli
               </div>
             </div>
           </div>
-          <div className="shrink-0 border-t border-white/15 bg-[#032654] px-5 py-4 sm:px-6">
+          <div className="shrink-0 space-y-2.5 border-t border-white/15 bg-[#032654] px-5 py-4 sm:px-6">
+            <Link
+              to={`/treatments/${service.id}`}
+              tabIndex={flipped ? 0 : -1}
+              className="group flex min-h-11 items-center justify-between gap-3 rounded-full border border-white/40 bg-white/10 px-5 text-sm font-bold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              اقرأ تفاصيل العلاج كاملة
+              <ArrowUpLeft size={18} aria-hidden="true" className="transition-transform group-hover:-translate-x-1 group-hover:-translate-y-1" />
+            </Link>
             <a
               href="#contact"
               onClick={chooseForBooking}
@@ -753,7 +761,13 @@ export default function Services() {
             <Sparkles size={18} aria-hidden="true" className="text-[#287DB7]" />
             <p>{services.length} خدمة علاجية وتجميلية</p>
           </div>
-          <p className="text-xs font-medium text-[#71889D]">اضغط على الصورة لقلب البطاقة</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="text-xs font-medium text-[#71889D]">اضغط على الصورة لقلب البطاقة</p>
+            <Link to="/treatments" className="inline-flex items-center gap-2 rounded-full border border-[#BDD8EA] bg-white px-4 py-2.5 text-sm font-bold text-[#032654] transition-colors hover:bg-[#EAF5FC]">
+              جميع العلاجات
+              <ArrowUpLeft size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         <div
